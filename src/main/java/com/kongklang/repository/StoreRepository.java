@@ -8,8 +8,8 @@ import java.util.Optional;
 
 public interface StoreRepository extends JpaRepository<Store, Long> {
 
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select s from Store s where s.id=:id")
+    // Plain FOR UPDATE works on both MySQL and TiDB; TiDB cannot lock Hibernate table aliases.
+    @org.springframework.data.jpa.repository.Query(value="select * from stores where id=:id for update", nativeQuery=true)
     Optional<Store> lockById(@org.springframework.data.repository.query.Param("id") Long id);
 
     Optional<Store> findByStoreCode(String storeCode);

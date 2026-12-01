@@ -337,6 +337,30 @@ class BusinessMySqlIntegrationTest {
     }
 
 
+    @Test void multipartProductWithOpeningStockCanBeSold() throws Exception {
+        var session=session();
+        Category category=new Category();category.setName("Opening fixture");categories.saveCategory(category,session);
+        mvc().perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/products/save")
+            .file(new org.springframework.mock.web.MockMultipartFile("photo", "", "application/octet-stream", new byte[0]))
+            .session(session).param("_csrf","integration-token")
+            .param("code","WEB-OPENING").param("name","test1").param("category","Opening fixture")
+            .param("unit","ชิ้น").param("quantity","10").param("price","20").param("costPrice","5")
+            .param("barcode","").param("active","true"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/products"));
+        Product saved=products.findByStoreIdAndCode(storeId,"WEB-OPENING").orElseThrow();
+        assertEquals(10,saved.getQuantity());
+        assertNull(saved.getBarcode());
+        assertEquals(new BigDecimal("50.00"),ledger.snapshot(saved.getCode(),storeId).value());
+        transactions.executeWithoutResult(tx -> {
+            assertTrue(products.findForUpdateByIdAndStoreId(saved.getId(),storeId).isPresent());
+            assertTrue(products.findForUpdateByIdAndStoreId(saved.getId(),-1L).isEmpty());
+            assertTrue(products.findForUpdateByStoreIdAndCode(-1L,saved.getCode()).isEmpty());
+        });
+        Sale sale=saleService.checkout("web-opening-sale",List.of(saved.getCode()),List.of(1),actor);
+        assertEquals(new BigDecimal("20.00"),sale.getTotalAmountValue());
+        assertEquals(9,products.findByStoreIdAndCode(storeId,saved.getCode()).orElseThrow().getQuantity());
+    }
+
     private Sale commerceSale(String key,boolean vat,int quantity) {
         if(vat)taxSettings.save(actor,new StoreTaxService.Input("EXCLUSIVE",new BigDecimal("7"),true,"Test issuer","Test address","0105551001234","00000",0));
         transactions.executeWithoutResult(tx->ledger.receiveBatchValue("P001",quantity,new BigDecimal("0.0050"),new BigDecimal("100.00"),today.plusDays(30),"commerce fixture",storeId));

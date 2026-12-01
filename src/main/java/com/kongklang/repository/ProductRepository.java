@@ -3,10 +3,8 @@ package com.kongklang.repository;
 import com.kongklang.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,12 +12,10 @@ import java.util.Optional;
 public interface ProductRepository
         extends JpaRepository<Product, Long> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Product p where p.store.id = :storeId and p.code = :code")
+    @Query(value="select * from products where store_id=:storeId and code=:code for update", nativeQuery=true)
     Optional<Product> findForUpdateByStoreIdAndCode(@Param("storeId") Long storeId, @Param("code") String code);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select p from Product p where p.store.id = :storeId and p.id = :id")
+    @Query(value="select * from products where store_id=:storeId and id=:id for update", nativeQuery=true)
     Optional<Product> findForUpdateByIdAndStoreId(@Param("id") Long id, @Param("storeId") Long storeId);
 
     // =========================
