@@ -11,9 +11,10 @@ body.kk-layout{background:radial-gradient(ellipse at 100% 0,#e4efff 0,transparen
 .kk-layout .kk-content-panel,.kk-layout .dashboard-section-card,.kk-layout .panel,.kk-layout .card{border-radius:16px;border-color:#e0e9f5;box-shadow:0 5px 20px #193b6b06}
 .kk-layout .kk-summary-item{border-radius:16px;background:#ffffffd9;box-shadow:0 5px 20px #193b6b06}
 .kk-layout .kk-summary-number{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.kk-layout .btn{border-radius:10px;transition:background .18s,box-shadow .18s,transform .18s}
+.kk-layout .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle;border-radius:10px;transition:background .18s,border-color .18s,box-shadow .18s}
+.kk-layout .btn .kk-icon{display:block;flex-shrink:0;vertical-align:middle}
 .kk-layout .btn-primary{background:#2563eb;border-color:#2563eb;box-shadow:0 3px 9px #2563eb20}
-.kk-layout .btn:hover:not(:disabled){transform:translateY(-1px)}.kk-layout .btn:active:not(:disabled){transform:translateY(0)}
+.kk-layout .btn:hover:not(:disabled),.kk-layout .btn:active:not(:disabled){transform:none}
 .kk-layout .form-control,.kk-layout .form-select{border-radius:10px;border-color:#cedbef;caret-color:#2563eb}
 .kk-layout .table{font-variant-numeric:tabular-nums}.kk-layout .table thead th{background:#f1f6fd;color:#455a77;font-size:12px;padding-block:14px}
 .kk-layout .table tbody td{vertical-align:middle;padding-block:14px}.kk-layout .table tbody tr:hover{--bs-table-bg:#f7faff}
@@ -102,3 +103,6 @@ body.kk-layout .business-nav{border-bottom:0;padding-bottom:6px;row-gap:12px}
 .kk-suggestion strong{font-size:13px;font-weight:650;overflow-wrap:anywhere}
 .kk-suggestion small,.kk-suggestion-status{font-size:11px;color:#526580}
 .kk-suggestion-status{padding:10px 12px;margin:0}
+
+/* Separate the optional calculator from the sale total at every viewport. */
+.kk-layout .kk-change-calculator{margin-top:24px}
