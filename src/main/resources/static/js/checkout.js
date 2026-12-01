@@ -44,6 +44,53 @@
     el('mixed-payments').hidden = method !== 'MIXED'; el('cash-received').hidden = !['CASH', 'MIXED'].includes(method);
     updateChange();
   }
+  // This calculator only reads a quote. Its input is outside the sale form.
+  let calculatorTotal = null, calculatorRevision = 0, calculatorTimer;
+  function calculateChange() {
+    const output = el('calculator-change');
+    output.classList.remove('text-success', 'text-danger');
+    if (calculatorTotal === null) { output.textContent = 'รอยอดสุทธิเพื่อคำนวณเงินทอน'; return; }
+    const value = el('calculator-received').value.trim();
+    if (!value) { output.textContent = 'กรอกจำนวนเงินเพื่อดูเงินทอน'; return; }
+    try {
+      const difference = cents(value) - calculatorTotal;
+      output.textContent = difference >= 0 ? `เงินทอน ${baht(difference / 100)}` : `ยังขาด ${baht(-difference / 100)}`;
+      output.classList.add(difference >= 0 ? 'text-success' : 'text-danger');
+    } catch (error) { output.textContent = error.message; }
+  }
+  function refreshCalculator() {
+    const revision = ++calculatorRevision;
+    clearTimeout(calculatorTimer);
+    calculatorTotal = null;
+    calculateChange();
+    let current;
+    try { current = basket(); }
+    catch (error) { el('calculator-total').textContent = error.message; return; }
+    el('calculator-total').textContent = 'กำลังคำนวณ…';
+    calculatorTimer = setTimeout(async () => {
+      try {
+        const { response, result } = await post('/api/sales/quote', current);
+        if (revision !== calculatorRevision) return;
+        if (!response.ok || result.pricing?.payable == null) throw new Error('คำนวณยอดไม่สำเร็จ ลองกดคำนวณใหม่');
+        calculatorTotal = cents(Number(result.pricing.payable).toFixed(2));
+        el('calculator-total').textContent = baht(calculatorTotal / 100);
+        calculateChange();
+      } catch (error) {
+        if (revision === calculatorRevision) el('calculator-total').textContent = 'คำนวณยอดไม่สำเร็จ กรุณาลองใหม่';
+      }
+    }, 250);
+  }
+  el('calculator-received').addEventListener('input', calculateChange);
+  el('calculator-refresh').addEventListener('click', refreshCalculator);
+  el('calculator-clear').addEventListener('click', () => {
+    el('calculator-received').value = '';
+    calculateChange();
+    el('calculator-received').focus();
+  });
+  el('discountType').addEventListener('change', refreshCalculator);
+  el('discountValue').addEventListener('input', refreshCalculator);
+  new MutationObserver(refreshCalculator).observe(el('hiddenInputs'), { childList: true, subtree: true, attributes: true });
+  refreshCalculator();
   function updateChange() {
     if(!reviewed)return;
     try {

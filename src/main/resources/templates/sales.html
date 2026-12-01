@@ -775,6 +775,16 @@
                         <p>ระบบจะใช้ข้อมูลและรหัสเดิมในการตรวจสอบ เพื่อป้องกันการตัดสต็อกและลงบัญชีซ้ำ</p>
                         <button id="checkout-retry" type="button" class="btn btn-primary">ตรวจสอบและส่งรายการเดิมอีกครั้ง</button>
                     </section>
+                    <section class="border rounded-4 p-3 mb-4 bg-light" aria-labelledby="change-calculator-title">
+                        <h3 id="change-calculator-title" class="h5">คำนวณเงินทอน</h3>
+                        <p class="form-text">เครื่องช่วยคิดเลข ค่าที่กรอกใช้คำนวณบนหน้านี้เท่านั้น</p>
+                        <p>ยอดสุทธิ <strong id="calculator-total">เพิ่มสินค้าเพื่อคำนวณ</strong></p>
+                        <label for="calculator-received" class="form-label">เงินที่ลูกค้าให้มา (บาท)</label>
+                        <input id="calculator-received" class="form-control rounded-pill" type="text" inputmode="decimal" autocomplete="off" placeholder="เช่น 500.00" maxlength="16">
+                        <p id="calculator-change" class="fs-5 fw-bold mt-3 mb-2" role="status" aria-live="polite">กรอกจำนวนเงินเพื่อดูเงินทอน</p>
+                        <button id="calculator-clear" type="button" class="btn btn-outline-secondary btn-sm">ล้างจำนวนเงิน</button>
+                        <button id="calculator-refresh" type="button" class="btn btn-outline-primary btn-sm">คำนวณใหม่</button>
+                    </section>
                     <form
                             id="saleForm"
                             method="post"
