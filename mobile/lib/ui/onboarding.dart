@@ -40,7 +40,7 @@ class _KkSplashState extends State<KkSplash>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xfff8fbff), Color(0xffe3edff), Color(0xffcbdfff)],
+          colors: [Color(0xff091a37), Color(0xff153e79), Color(0xff2466c9)],
         ),
       ),
       child: SafeArea(
@@ -61,6 +61,7 @@ class _KkSplashState extends State<KkSplash>
                   child: GlassContainer(
                     radius: 28,
                     padding: const EdgeInsets.all(20),
+                    dark: true,
                     child: Image.asset(
                       'assets/kongklang-logo.png',
                       width: 72,
@@ -72,7 +73,7 @@ class _KkSplashState extends State<KkSplash>
                 const Text(
                   'KONGKLANG',
                   style: TextStyle(
-                    color: KkColors.navy,
+                    color: Colors.white,
                     fontSize: 27,
                     fontWeight: FontWeight.w800,
                   ),
@@ -80,14 +81,14 @@ class _KkSplashState extends State<KkSplash>
                 const SizedBox(height: 7),
                 const Text(
                   'กำลังเตรียมพื้นที่ทำงานของคุณ',
-                  style: TextStyle(color: KkColors.muted),
+                  style: TextStyle(color: Color(0xffd4e5ff)),
                 ),
                 const SizedBox(height: 24),
                 const SizedBox(
                   width: 28,
                   height: 28,
                   child: CircularProgressIndicator(
-                    color: KkColors.blue,
+                    color: Colors.white,
                     strokeWidth: 2.5,
                   ),
                 ),

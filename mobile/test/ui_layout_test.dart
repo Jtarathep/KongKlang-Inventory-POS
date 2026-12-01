@@ -46,7 +46,7 @@ void main() {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const KkPageHero(
-                      title: 'DASHBOARD',
+                      title: 'ภาพรวมร้าน',
                       subtitle: 'ร้านคงคลัง · ตรวจสอบข้อมูลร้าน',
                       icon: Icons.space_dashboard_rounded,
                     ),
@@ -76,7 +76,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('DASHBOARD'), findsOneWidget);
+      expect(find.text('ภาพรวมร้าน'), findsOneWidget);
       if (size.width == 393) {
         await expectLater(
           find.byType(Scaffold),

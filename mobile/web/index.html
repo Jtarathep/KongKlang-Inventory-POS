@@ -41,8 +41,10 @@
     <button hidden id="app-retry" onclick="location.reload()">เชื่อมต่อใหม่</button>
   </div>
   <style>
-    #app-loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:linear-gradient(145deg,#f8fbff,#e3edff);font:16px system-ui;color:#173b75}
-    #app-loading strong{font-size:26px;letter-spacing:2px}#app-loading span{font-size:14px}#app-loading img{object-fit:contain}#app-loading progress{width:120px;height:4px;accent-color:#2563eb}
+    #app-loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:linear-gradient(145deg,#091a37,#153e79,#2466c9);font:16px system-ui;color:#fff}
+    #app-loading strong{font-size:26px;letter-spacing:2px}#app-loading span{font-size:14px;color:#d4e5ff}#app-loading img{object-fit:contain;animation:kk-arrive .7s cubic-bezier(.2,.8,.2,1) both}#app-loading progress{width:120px;height:4px;accent-color:#fff}
+    @keyframes kk-arrive{from{opacity:.4;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){#app-loading img{animation:none}}
     #app-retry{border:0;border-radius:24px;padding:12px 24px;background:#2563eb;color:white;font:inherit}
   </style>
   <script>

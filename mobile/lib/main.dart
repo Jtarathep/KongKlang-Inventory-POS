@@ -126,7 +126,7 @@ class _WorkspaceState extends State<Workspace> {
   String tab = 'dashboard';
   String submittedQuery = '';
   String stockFilter = 'all';
-  bool productGrid = false;
+  bool productGrid = true;
   final stockFilters = const {
     'all': 'ทั้งหมด',
     'replenish': 'ต้องเติม',
@@ -424,7 +424,25 @@ class _WorkspaceState extends State<Workspace> {
                           fit: StackFit.expand,
                           children: [
                             if (tab != 'ai' || shop['canAnalyze'] != true)
-                              body(shop),
+                              AnimatedSwitcher(
+                                duration: motionDuration(context),
+                                switchInCurve: Curves.easeOutCubic,
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(.035, 0),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    ),
+                                child: KeyedSubtree(
+                                  key: ValueKey(tab),
+                                  child: body(shop),
+                                ),
+                              ),
                             if (assistantOpened && shop['canAnalyze'] == true)
                               Visibility(
                                 key: const ValueKey('assistant'),
@@ -559,7 +577,7 @@ class _WorkspaceState extends State<Workspace> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const KkPageHero(
                   title: 'สินค้า',
@@ -937,142 +955,6 @@ Duration motionDuration(BuildContext context) =>
     ? Duration.zero
     : const Duration(milliseconds: 220);
 
-class GlassNavigation extends StatelessWidget {
-  const GlassNavigation({
-    super.key,
-    required this.labels,
-    required this.icons,
-    required this.selected,
-    required this.onSelect,
-  });
-  final List<String> labels;
-  final List<IconData> icons;
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final duration = motionDuration(context);
-    return SizedBox(
-      height: 88,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            top: 16,
-            child: GlassPanel(
-              radius: 32,
-              floating: true,
-              child: Row(
-                children: List.generate(labels.length, (index) {
-                  if (index == 2) return const Expanded(child: SizedBox());
-                  final active = selected == index;
-                  return Expanded(
-                    child: Semantics(
-                      selected: active,
-                      child: PressFeedback(
-                        onTap: () => onSelect(index),
-                        radius: 24,
-                        child: AnimatedContainer(
-                          duration: duration,
-                          margin: const EdgeInsets.all(5),
-                          decoration: BoxDecoration(
-                            color: active
-                                ? const Color(0xcce0edff)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                icons[index],
-                                size: 23,
-                                color: active
-                                    ? const Color(0xff1855c6)
-                                    : const Color(0xff58677d),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                labels[index],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: Semantics(
-              selected: selected == 2,
-              label: labels[2],
-              button: true,
-              child: PressFeedback(
-                onTap: () => onSelect(2),
-                radius: 28,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AnimatedContainer(
-                      duration: duration,
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: selected == 2
-                              ? const [Color(0xff2589ff), Color(0xff174cce)]
-                              : const [Color(0xff438fff), Color(0xff2563eb)],
-                        ),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xe6ffffff),
-                          width: 3,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x35244891),
-                            blurRadius: 16,
-                            offset: Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Icon(icons[2], color: Colors.white, size: 27),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      labels[2],
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xff174c9e),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
@@ -1334,10 +1216,11 @@ class _MobileAssistantState extends State<MobileAssistant> {
       ),
       Expanded(
         child: messages.isEmpty
-            ? Center(
+            ? Align(
+                alignment: Alignment.bottomCenter,
                 child: SingleChildScrollView(
                   child: Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
                     child: GlassPanel(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -1523,13 +1406,13 @@ class Dashboard extends StatelessWidget {
       ),
       children: [
         KkPageHero(
-          title: 'DASHBOARD',
-          subtitle: 'สวัสดี $displayName · $store',
+          title: 'สวัสดี $displayName',
+          subtitle: 'ภาพรวมของ $store',
           icon: Icons.space_dashboard_rounded,
           child: const Text(
-            'ภาพรวมร้านค้า อัปเดตอัตโนมัติ',
+            'ข้อมูลร้านอัปเดตอัตโนมัติ',
             style: TextStyle(
-              color: Colors.white,
+              color: KkColors.blue,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),

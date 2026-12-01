@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -183,60 +184,39 @@ class KkPageHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       header: true,
       child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 132 : 188),
+        constraints: BoxConstraints(minHeight: compact ? 104 : 132),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xff123971), Color(0xff2563eb), Color(0xff69a5f8)],
+            colors: [Color(0xfffcfeff), Color(0xffe7f1ff)],
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x242563eb),
-              blurRadius: 24,
-              offset: Offset(0, 10),
+              color: Color(0x181c4e9a),
+              blurRadius: 18,
+              offset: Offset(0, 7),
             ),
           ],
         ),
         child: Stack(
           children: [
             Positioned(
-              right: -30,
-              top: -42,
-              child: AnimatedRotation(
-                turns: reduceMotion ? 0 : .045,
-                duration: const Duration(milliseconds: 750),
-                curve: Curves.easeOutCubic,
-                child: Container(
-                  width: compact ? 154 : 196,
-                  height: compact ? 154 : 196,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0x66ffffff),
-                      width: 22,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 25,
-              bottom: 4,
+              right: 20,
+              top: 22,
               child: Icon(
                 icon,
-                size: compact ? 82 : 110,
-                color: const Color(0x42ffffff),
+                size: compact ? 30 : 38,
+                color: const Color(0xff7aa9ed),
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(compact ? 21 : 25),
+              padding: EdgeInsets.fromLTRB(compact ? 18 : 22, 18, 62, 18),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,8 +226,8 @@ class KkPageHero extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: compact ? 25 : 34,
+                      color: KkColors.navy,
+                      fontSize: compact ? 24 : 29,
                       height: 1.2,
                       fontWeight: FontWeight.w800,
                     ),
@@ -258,13 +238,13 @@ class KkPageHero extends StatelessWidget {
                     child: Text(
                       subtitle,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: KkColors.muted,
                         fontSize: 13,
                         height: 1.5,
                       ),
                     ),
                   ),
-                  if (child != null) ...[const SizedBox(height: 15), child!],
+                  if (child != null) ...[const SizedBox(height: 10), child!],
                 ],
               ),
             ),
@@ -328,7 +308,7 @@ class KkProductCard extends StatelessWidget {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _thumbnail(low),
+                    _thumbnail(low, large: true),
                     const Spacer(),
                     Text(
                       '${product['name']}',
@@ -423,30 +403,31 @@ class KkProductCard extends StatelessWidget {
     );
   }
 
-  Widget _thumbnail(bool low) {
+  Widget _thumbnail(bool low, {bool large = false}) {
     final id = product['id'];
-    if (id == null) return _icon(low);
+    if (id == null) return _icon(low, large: large);
     return ClipRRect(
       borderRadius: BorderRadius.circular(15),
       child: Image.network(
         Uri.base.resolve('/products/$id/image').toString(),
-        width: 48,
-        height: 48,
+        width: large ? double.infinity : 48,
+        height: large ? 74 : 48,
         fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => _icon(low),
+        errorBuilder: (_, _, _) => _icon(low, large: large),
       ),
     );
   }
 
-  Widget _icon(bool low) => Container(
-    width: 48,
-    height: 48,
+  Widget _icon(bool low, {bool large = false}) => Container(
+    width: large ? double.infinity : 48,
+    height: large ? 74 : 48,
     decoration: BoxDecoration(
       color: low ? const Color(0xfffff1e1) : KkColors.pale,
       borderRadius: BorderRadius.circular(15),
     ),
     child: Icon(
       Icons.inventory_2_rounded,
+      size: large ? 30 : 24,
       color: low ? const Color(0xff946000) : KkColors.blue,
     ),
   );
@@ -492,4 +473,135 @@ class GlassBottomSheet extends StatelessWidget {
     padding: const EdgeInsets.all(18),
     child: child,
   );
+}
+
+class GlassNavigation extends StatelessWidget {
+  const GlassNavigation({
+    super.key,
+    required this.labels,
+    required this.icons,
+    required this.selected,
+    required this.onSelect,
+  });
+  final List<String> labels;
+  final List<IconData> icons;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 360);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final slot = constraints.maxWidth / labels.length;
+        final lensSize = min(48.0, slot - 8);
+        return SizedBox(
+          height: 84,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                top: 17,
+                child: GlassContainer(
+                  radius: 32,
+                  floating: true,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              AnimatedPositioned(
+                duration: duration,
+                curve: Curves.easeOutBack,
+                top: 2,
+                left: slot * selected + (slot - lensSize) / 2,
+                width: lensSize,
+                height: lensSize,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const RadialGradient(
+                        center: Alignment(-.4, -.6),
+                        radius: 1.2,
+                        colors: [
+                          Color(0xffffffff),
+                          Color(0xffd9eaff),
+                          Color(0xff8fbaff),
+                        ],
+                      ),
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x443d75bd),
+                          blurRadius: 15,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Row(
+                  children: List.generate(labels.length, (index) {
+                    final active = selected == index;
+                    return Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: active,
+                        label: labels[index],
+                        child: InkWell(
+                          onTap: () => onSelect(index),
+                          borderRadius: BorderRadius.circular(24),
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AnimatedSlide(
+                                  duration: duration,
+                                  curve: Curves.easeOutBack,
+                                  offset: active
+                                      ? const Offset(0, -.55)
+                                      : Offset.zero,
+                                  child: Icon(
+                                    icons[index],
+                                    size: 22,
+                                    color: active
+                                        ? const Color(0xff124baf)
+                                        : const Color(0xff58677d),
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  labels[index],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: active
+                                        ? FontWeight.w800
+                                        : FontWeight.w600,
+                                    color: active
+                                        ? const Color(0xff124baf)
+                                        : const Color(0xff50627b),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

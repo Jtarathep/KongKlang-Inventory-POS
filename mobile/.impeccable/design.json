@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T00:00:00+07:00",
+  "title": "Design System: KONGKLANG Mobile",
+  "extensions": {
+    "shadows": [
+      {"name": "glass-panel", "value": "0 4px 15px rgba(23,58,110,.07)", "purpose": "Separate translucent content from the canvas."},
+      {"name": "moving-lens", "value": "0 6px 15px rgba(61,117,189,.27)", "purpose": "Identify the selected destination."}
+    ],
+    "motion": [
+      {"name": "navigation", "value": "360ms ease-out-back", "purpose": "Move the lens and selected icon between tabs."},
+      {"name": "content", "value": "220ms ease-out-cubic", "purpose": "Fade and slide between workspace tabs."}
+    ],
+    "breakpoints": [{"name": "navigation-rail", "value": "850px"}]
+  },
+  "components": [
+    {"name": "Glass card", "kind": "card", "refersTo": "glass-card", "description": "Translucent information surface.", "html": "<div class=\"ds-glass-card\">สินค้าใกล้หมด · 1 รายการ</div>", "css": ".ds-glass-card{background:#edffffff;color:#17243b;border:1px solid #dce8fa;border-radius:22px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 4px 15px rgba(23,58,110,.07)}"},
+    {"name": "Floating navigation", "kind": "nav", "refersTo": "navigation", "description": "Five destinations with a movable selected lens.", "html": "<nav class=\"ds-nav\"><span class=\"ds-lens\"></span><span>หน้าหลัก</span><span>สินค้า</span><span>KK AI</span><span>คลังสินค้า</span><span>ตั้งค่า</span></nav>", "css": ".ds-nav{display:flex;justify-content:space-around;align-items:center;position:relative;height:67px;border-radius:32px;background:#edffffff;color:#132748;backdrop-filter:blur(10px);box-shadow:0 9px 24px rgba(23,58,110,.16)}.ds-lens{position:absolute;left:5%;top:-15px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,#d9eaff,#8fbaff);box-shadow:0 6px 15px rgba(61,117,189,.27)}"}
+  ],
+  "narrative": {
+    "northStar": "A clear shop workspace with a responsive glass lens",
+    "overview": "Operational data stays legible; selected navigation has one expressive motion cue.",
+    "keyCharacteristics": ["Thai-first typography", "Translucent reusable surfaces", "Moving floating lens"],
+    "rules": [{"name": "One moving lens", "body": "Only the selected navigation item receives the floating lens.", "section": "components"}],
+    "dos": ["Use existing shop permissions and APIs", "Respect reduced motion and safe areas"],
+    "donts": ["Do not repeat a large banner on every tab"]
+  }
+}
