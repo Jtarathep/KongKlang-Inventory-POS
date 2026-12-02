@@ -51,7 +51,7 @@ class GlassContainer extends StatelessWidget {
       child: ClipRRect(
         borderRadius: shape,
         child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           enabled: !highContrast,
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -59,10 +59,16 @@ class GlassContainer extends StatelessWidget {
                   ? (dark ? KkColors.navy : Colors.white)
                   : dark
                   ? const Color(0xcc173b75)
-                  : tint ?? const Color(0xedffffff),
+                  : tint ?? Colors.white.withValues(alpha: floating ? .30 : .40),
+              gradient: highContrast || dark ? null : const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0x70ffffff), Color(0x08ffffff), Color(0x35ffffff)],
+                stops: [0, .48, 1],
+              ),
               borderRadius: shape,
               border: Border.all(
-                color: dark ? const Color(0x88ffffff) : const Color(0xffdce8fa),
+                color: dark ? const Color(0x88ffffff) : const Color(0xbfffffff),
               ),
             ),
             child: Material(
@@ -186,24 +192,8 @@ class KkPageHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       header: true,
-      child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 104 : 132),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xfffcfeff), Color(0xffe7f1ff)],
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x181c4e9a),
-              blurRadius: 18,
-              offset: Offset(0, 7),
-            ),
-          ],
-        ),
+      child: GlassContainer(
+        radius: 24,
         child: Stack(
           children: [
             Positioned(
@@ -525,9 +515,9 @@ class GlassNavigation extends StatelessWidget {
                         center: Alignment(-.4, -.6),
                         radius: 1.2,
                         colors: [
-                          Color(0xffffffff),
-                          Color(0xffd9eaff),
-                          Color(0xff8fbaff),
+                          Color(0xdfffffff),
+                          Color(0x55d9eaff),
+                          Color(0x888fbaff),
                         ],
                       ),
                       border: Border.all(color: Colors.white, width: 2),

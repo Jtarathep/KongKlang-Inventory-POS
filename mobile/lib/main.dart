@@ -394,9 +394,9 @@ class _WorkspaceState extends State<Workspace> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xfff9fbff),
-                    Color(0xffedf3ff),
-                    Color(0xfff5f8fd),
+                    Color(0xffbedcee),
+                    Color(0xffd9d9f3),
+                    Color(0xffabdaca),
                   ],
                   stops: [0, .55, 1],
                 ),
