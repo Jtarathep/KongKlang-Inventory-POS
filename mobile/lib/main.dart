@@ -52,7 +52,8 @@ class KongklangApp extends StatelessWidget {
             primary: const Color(0xff2563eb),
             surface: Colors.white,
             onSurface: const Color(0xff17243b),
-            secondaryContainer: const Color(0xffedf3ff),
+            secondaryContainer: KkColors.actionFill,
+            onSecondaryContainer: KkColors.actionInk,
           ),
       scaffoldBackgroundColor: KkColors.canvas,
       fontFamily: 'NotoSansThai',
@@ -89,6 +90,32 @@ class KongklangApp extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
           ),
         ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          backgroundColor: KkColors.actionFill,
+          foregroundColor: KkColors.actionInk,
+          side: const BorderSide(color: KkColors.actionBorder),
+          textStyle: const TextStyle(
+            fontFamily: 'NotoSansThai',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: const Color(0xffe2ebfb),
+        selectedColor: const Color(0xffb8d1fb),
+        side: const BorderSide(color: KkColors.actionBorder),
+        checkmarkColor: KkColors.actionInk,
+        labelStyle: const TextStyle(
+          fontFamily: 'NotoSansThai',
+          fontSize: 13,
+          color: Color(0xff183e7a),
+          fontWeight: FontWeight.w600,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Colors.white,
@@ -144,11 +171,11 @@ class _WorkspaceState extends State<Workspace> {
     'settings': 'ตั้งค่า',
   };
   final icons = const {
-    'dashboard': Icons.home_rounded,
-    'products': Icons.inventory_2_rounded,
-    'ai': Icons.auto_awesome,
-    'receive': Icons.warehouse_rounded,
-    'settings': Icons.settings_rounded,
+    'dashboard': Icons.home_outlined,
+    'products': Icons.inventory_2_outlined,
+    'ai': Icons.chat_bubble_outline_rounded,
+    'receive': Icons.warehouse_outlined,
+    'settings': Icons.tune_rounded,
   };
   @override
   void initState() {
@@ -319,61 +346,63 @@ class _WorkspaceState extends State<Workspace> {
           return Scaffold(
             extendBody: !wide && (tab == 'dashboard' || tab == 'products'),
             appBar: AppBar(
+              centerTitle: false,
               toolbarHeight: 70,
               titleSpacing: 20,
-              title: SizedBox(
-                height: 62,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Image.asset(
-                        'assets/kongklang-logo.png',
-                        width: 42,
-                        height: 42,
+              title: Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffe1ebff),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Image.asset('assets/kongklang-logo.png'),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'KONGKLANG',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: .6,
+                          ),
+                        ),
+                        Text(
+                          '${shop['store']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: KkColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (syncedAt != null)
+                    Tooltip(
+                      message: reconnecting
+                          ? 'กำลังเชื่อมต่อใหม่'
+                          : 'ซิงก์ล่าสุด ${TimeOfDay.fromDateTime(syncedAt!).format(context)}',
+                      child: Icon(
+                        reconnecting
+                            ? Icons.sync_rounded
+                            : Icons.cloud_done_outlined,
+                        size: 22,
+                        color: reconnecting
+                            ? const Color(0xff814b00)
+                            : const Color(0xff267457),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 52),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'KONGKLANG',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          Text(
-                            '${shop['store']}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xff58677d),
-                            ),
-                          ),
-                          if (syncedAt != null)
-                            Text(
-                              reconnecting
-                                  ? 'กำลังเชื่อมต่อใหม่'
-                                  : 'ซิงก์ล่าสุด ${TimeOfDay.fromDateTime(syncedAt!).format(context)}',
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: reconnecting
-                                    ? const Color(0xff814b00)
-                                    : const Color(0xff386254),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
             bottomNavigationBar:
@@ -394,9 +423,9 @@ class _WorkspaceState extends State<Workspace> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xffbedcee),
-                    Color(0xffd9d9f3),
-                    Color(0xffabdaca),
+                    Color(0xffe3eff8),
+                    Color(0xffedf0fb),
+                    Color(0xffdbefe8),
                   ],
                   stops: [0, .55, 1],
                 ),
@@ -622,9 +651,6 @@ class _WorkspaceState extends State<Workspace> {
                           child: ChoiceChip(
                             label: Text(entry.value),
                             selected: stockFilter == entry.key,
-                            showCheckmark: false,
-                            backgroundColor: const Color(0x99ffffff),
-                            selectedColor: const Color(0xffd3e3ff),
                             shape: const StadiumBorder(),
                             onSelected: (_) {
                               if (stockFilter == entry.key) return;
@@ -994,10 +1020,8 @@ class StockActionButton extends StatelessWidget {
       label: Text(label),
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 48),
-        backgroundColor: emphasis
-            ? const Color(0xffd3e3ff)
-            : const Color(0x99edf4ff),
-        foregroundColor: const Color(0xff164baf),
+        backgroundColor: emphasis ? KkColors.blue : KkColors.actionFill,
+        foregroundColor: emphasis ? Colors.white : KkColors.actionInk,
         disabledBackgroundColor: const Color(0x557587a4),
         disabledForegroundColor: const Color(0xff495b76),
         textStyle: const TextStyle(fontWeight: FontWeight.w700),
@@ -1242,6 +1266,7 @@ class _MobileAssistantState extends State<MobileAssistant> {
                             Wrap(
                               alignment: WrapAlignment.center,
                               spacing: 8,
+                              runSpacing: 8,
                               children: [
                                 for (final prompt in [
                                   'สินค้าในสต็อกมีอะไรบ้าง',
@@ -1939,7 +1964,6 @@ class _StockWorkspaceState extends State<StockWorkspace> {
                   child: ChoiceChip(
                     label: Text(label),
                     selected: selected == index,
-                    showCheckmark: false,
                     shape: const StadiumBorder(),
                     onSelected: (_) => select(index),
                   ),

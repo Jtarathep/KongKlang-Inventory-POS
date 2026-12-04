@@ -9,6 +9,9 @@ abstract final class KkColors {
   static const navy = Color(0xff132748);
   static const blue = Color(0xff2563eb);
   static const pale = Color(0xffedf3ff);
+  static const actionFill = Color(0xffdce8ff);
+  static const actionInk = Color(0xff173f86);
+  static const actionBorder = Color(0xff9db8e8);
   static const ink = Color(0xff17243b);
   static const muted = Color(0xff58677d);
   static const canvas = Color(0xfff5f8fd);
@@ -36,6 +39,11 @@ class GlassContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     final highContrast = MediaQuery.highContrastOf(context);
     final shape = BorderRadius.circular(radius);
+    final fill = highContrast
+        ? (dark ? KkColors.navy : Colors.white)
+        : dark
+        ? const Color(0xcc173b75)
+        : tint ?? Colors.white.withValues(alpha: floating ? .84 : .90);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: shape,
@@ -55,17 +63,20 @@ class GlassContainer extends StatelessWidget {
           enabled: !highContrast,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: highContrast
-                  ? (dark ? KkColors.navy : Colors.white)
-                  : dark
-                  ? const Color(0xcc173b75)
-                  : tint ?? Colors.white.withValues(alpha: floating ? .30 : .40),
-              gradient: highContrast || dark ? null : const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0x70ffffff), Color(0x08ffffff), Color(0x35ffffff)],
-                stops: [0, .48, 1],
-              ),
+              color: fill,
+              gradient: highContrast || dark
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      // BoxDecoration's gradient replaces its flat fill.
+                      colors: [
+                        Color.alphaBlend(const Color(0x70ffffff), fill),
+                        fill,
+                        Color.alphaBlend(const Color(0x35ffffff), fill),
+                      ],
+                      stops: const [0, .48, 1],
+                    ),
               borderRadius: shape,
               border: Border.all(
                 color: dark ? const Color(0x88ffffff) : const Color(0xbfffffff),
@@ -95,6 +106,7 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassContainer(
+    tint: onTap == null ? null : KkColors.actionFill,
     child: onTap == null
         ? Padding(padding: padding, child: child)
         : InkWell(
@@ -130,9 +142,7 @@ class GlassButton extends StatelessWidget {
           icon: Icon(icon),
           label: Text(label),
           style: OutlinedButton.styleFrom(
-            backgroundColor: const Color(0xe6ffffff),
-            foregroundColor: KkColors.blue,
-            side: const BorderSide(color: Color(0xffd5e4fa)),
+            minimumSize: const Size(0, 46),
             shape: const StadiumBorder(),
           ),
         );
@@ -202,7 +212,7 @@ class KkPageHero extends StatelessWidget {
               child: Icon(
                 icon,
                 size: compact ? 30 : 38,
-                color: const Color(0xff7aa9ed),
+                color: const Color(0xff3264ac),
               ),
             ),
             Padding(
@@ -570,7 +580,7 @@ class GlassNavigation extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: active
                                         ? FontWeight.w800
                                         : FontWeight.w600,
