@@ -279,31 +279,4 @@ body.kk-layout .report-totals dd {font-size:22px;font-weight:650;}
 @media screen {
   html { zoom: var(--kk-scale, 1); }
   body.kk-layout .kk-sidebar { height: calc(100dvh / var(--kk-scale, 1)); }
-  .kk-layout .kk-size {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #193d73;
-    font-size: 17px;
-    font-weight: 650;
-    margin: 0;
-    flex-shrink: 0;
-  }
-  .kk-size select {
-    min-height: 38px;
-    padding: 4px 6px;
-    font-family: inherit;
-    font-size: 14px;
-    border: 1px solid #afc4e6;
-    border-radius: 10px;
-    background: white;
-    color: #193d73;
-  }
-  .kk-layout .kk-topbar .kk-global-search { min-width: 0; flex-shrink: 1; }
-  .kk-topbar-left, .kk-topbar-home, .kk-topbar-title { overflow: hidden; text-overflow: ellipsis; }
-}
-@media screen and (max-width: 700px) {
-  .kk-layout .kk-topbar { gap: 8px; padding-inline: 10px; }
-  .kk-layout .kk-topbar-right { display:none; }
-  .kk-layout .kk-size { margin-left: auto; }
 }

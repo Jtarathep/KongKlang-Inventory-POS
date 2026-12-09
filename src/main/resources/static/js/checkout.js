@@ -82,7 +82,7 @@
   function setBusy(value) {
     busy = value;
     for (const id of ['checkout-back','checkout-close','checkout-next','sale-submit']) el(id).disabled = value;
-    form.querySelectorAll('button,input,select,textarea').forEach(control => { control.disabled = value; });
+    for (const control of form.elements) control.disabled = value;
     retry.disabled = value; retry.textContent = value ? 'กำลังตรวจสอบรายการเดิม…' : 'ตรวจสอบและส่งรายการเดิมอีกครั้ง';
   }
   function cents(value) {

@@ -9,7 +9,7 @@ public final class RolePolicy {
         if(role==null)return false;
         boolean read=Set.of("GET","HEAD","OPTIONS").contains(method);
         if(path.equals("/logout"))return !read;
-        if(path.equals("/settings/password"))return Set.of("SYSTEM_ADMIN","OWNER","ADMIN","STAFF","SALES","WAREHOUSE","PURCHASING","ACCOUNTING").contains(role);
+        if(path.equals("/settings/password") || (read && path.equals("/settings/display")))return Set.of("SYSTEM_ADMIN","OWNER","ADMIN","STAFF","SALES","WAREHOUSE","PURCHASING","ACCOUNTING").contains(role);
         if(role.equals("SYSTEM_ADMIN"))return under(path,"/management");
         if(!Set.of("OWNER","ADMIN","STAFF","SALES","WAREHOUSE","PURCHASING","ACCOUNTING").contains(role))return false;
         boolean admin=Set.of("OWNER","ADMIN").contains(role);

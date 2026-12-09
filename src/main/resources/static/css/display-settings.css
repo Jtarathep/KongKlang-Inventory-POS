@@ -1,0 +1,14 @@
+.kk-layout main.display-settings { max-width: 960px; margin: 0 auto; padding: clamp(16px, 4vw, 48px); }
+.display-settings h1 { font-size: 1.65rem; font-weight: 700; }
+.display-settings p { color: #455977; line-height: 1.7; }
+.display-settings fieldset { margin-top: 24px; padding: clamp(14px, 3vw, 30px); border: 1px solid #d7e2f3; border-radius: 18px; background: white; }
+.display-settings legend { float: none; width: auto; font-size: 1.1rem; font-weight: 650; }
+.size-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); gap: 10px; margin-block: 18px; }
+.size-options label { display: grid; justify-items: center; gap: 5px; padding: 14px 6px; border: 1px solid #c7d5ec; border-radius: 12px; cursor: pointer; }
+.size-options input { width: 18px; height: 18px; accent-color: #2057cf; }
+.size-options label:has(:checked) { color: #1242ae; background: #edf4ff; box-shadow: inset 0 0 0 2px #245bec; }
+.size-options label:focus-within { outline: 3px solid #986000; outline-offset: 2px; }
+.size-options span { font-size: 1.2rem; font-weight: 700; }
+.size-options small { font-size: .92rem; }
+.size-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.size-actions output { color: #215b4a; }

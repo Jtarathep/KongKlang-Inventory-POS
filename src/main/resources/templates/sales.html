@@ -695,6 +695,7 @@
             <div class="sale-total">รวมราคาสินค้า <strong>฿<span id="totalAmount">0.00</span></strong></div>
         </section>
         <div id="sale-payment" hidden>
+            <div>
             <section class="kk-change-calculator border rounded-4 p-3 mb-4 bg-light" aria-labelledby="change-calculator-title">
                         <h3 id="change-calculator-title" class="h5">คำนวณเงินทอน</h3>
                         <p class="form-text">เครื่องช่วยคิดเลข ค่าที่กรอกใช้คำนวณบนหน้านี้เท่านั้น</p>
@@ -707,6 +708,13 @@
                         <button id="calculator-refresh" type="button" class="btn btn-outline-primary btn-sm">คำนวณใหม่</button>
                         </div>
                     </section>
+            <section class="checkout-payment" aria-labelledby="discount-title">
+<h3 id="discount-title">ส่วนลด</h3>
+<label for="discountType">ส่วนลดทั้งบิล</label><select id="discountType" form="saleForm" class="form-select"><option value="NONE">ไม่มีส่วนลด</option><option value="AMOUNT">ลดเป็นจำนวนเงิน (บาท)</option><option value="PERCENT">ลดเป็นเปอร์เซ็นต์</option></select>
+<label for="discountValue">จำนวนส่วนลด</label><input id="discountValue" form="saleForm" class="form-control" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+<p class="form-text">กดตรวจสอบยอดเพื่อคำนวณส่วนลดและภาษีตามการตั้งค่าร้าน</p>
+            </section>
+            </div>
                     <form
                             id="saleForm"
                             method="post"
@@ -714,10 +722,7 @@
                             th:attr="data-store-id=${sessionStoreId},data-user-id=${sessionUserId}">
 <input type="hidden" name="_csrf" th:value="${session.csrfToken}">
                         <section class="checkout-payment" aria-labelledby="payment-title">
-<h3 id="payment-title">ส่วนลดและการชำระเงิน</h3>
-<label for="discountType">ส่วนลดทั้งบิล</label><select id="discountType" class="form-select"><option value="NONE">ไม่มีส่วนลด</option><option value="AMOUNT">ลดเป็นจำนวนเงิน (บาท)</option><option value="PERCENT">ลดเป็นเปอร์เซ็นต์</option></select>
-<label for="discountValue">จำนวนส่วนลด</label><input id="discountValue" class="form-control" type="number" min="0" step="0.01" value="0" inputmode="decimal">
-<p class="form-text">กดตรวจสอบยอดเพื่อคำนวณส่วนลดและภาษีตามการตั้งค่าร้าน</p>
+<h3 id="payment-title">รายละเอียดการชำระเงิน</h3>
 <div id="payment-review" hidden>
 <dl class="checkout-totals" aria-live="polite"><dt>รวมราคาสินค้า</dt><dd id="quote-listed"></dd><dt>ส่วนลด</dt><dd id="quote-discount"></dd><dt id="quote-net-label">ยอดหลังส่วนลด</dt><dd id="quote-net"></dd><dt id="quote-tax-label">VAT</dt><dd id="quote-tax"></dd><dt>ยอดชำระสุทธิ</dt><dd id="quote-total"></dd></dl>
 <label for="paymentMethod">วิธีชำระเงิน</label><select id="paymentMethod" class="form-select"><option value="CASH">เงินสด</option><option value="TRANSFER">โอนเงิน</option><option value="CARD">บัตร</option><option value="MIXED">ชำระผสม</option></select>
@@ -2432,7 +2437,7 @@
 <script>
 </script>
 
-<script src="/js/checkout.js?v=1209" defer></script>
+<script src="/js/checkout.js?v=1209b" defer></script>
 </body>
 
 </html>
