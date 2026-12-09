@@ -3,11 +3,77 @@
   const form = document.getElementById('saleForm');
   if (!form) return;
   const el = id => document.getElementById(id), message = el('checkout-message'), panel = el('checkout-pending');
-  const keyInput = el('checkoutRequestKey'), retry = el('checkout-retry'), submit = form.querySelector('button[onclick="confirmSale()"]');
+  const keyInput = el('checkoutRequestKey'), retry = el('checkout-retry'), submit = el('sale-submit');
   const storageKey = `kk.checkout.${form.dataset.storeId}.${form.dataset.userId}`;
   let pending = null, busy = false, navigating = false, reviewed = null;
+  const dialog = el('checkout-dialog');
+  let step = 0;
+  function displayStep(index) {
+    step = index;
+    dialog.querySelector('.sale-steps').hidden = index === 3;
+    const titles = ['ตรวจสอบรายการขาย', 'ชำระเงิน', 'ขายสำเร็จ', 'ตรวจสอบบิลค้าง'];
+    el('checkout-heading').textContent = titles[index];
+    dialog.querySelectorAll('.sale-steps li').forEach((node, i) => {
+      if (i === index) node.setAttribute('aria-current', 'step');
+      else node.removeAttribute('aria-current');
+    });
+    el('sale-summary').hidden = index !== 0;
+    el('sale-payment').hidden = index !== 1;
+    el('checkout-next').hidden = index !== 0;
+    submit.hidden = index !== 1;
+    el('checkout-back').textContent = index === 0 ? 'กลับไปแก้ไข' : 'ย้อนกลับ';
+    for (const id of ['checkout-back','checkout-close']) el(id).hidden = index >= 2;
+    for (const id of ['sale-done','sale-receipt','sale-new']) el(id).hidden = index !== 2;
+    message.hidden = true;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.sale-scroll').scrollTop = 0;
+    el('checkout-heading').focus();
+  }
+  el('review-sale').addEventListener('click', () => {
+    if (!cart.length || busy) return;
+    el('unit-count').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+    el('review-lines').replaceChildren(...cart.map(item => {
+      const line = document.createElement('li');
+      const amount = document.createElement('strong');
+      amount.textContent = baht(item.subtotal);
+      line.append(item.name + ' × ' + item.quantity, amount);
+      return line;
+    }));
+    displayStep(0);
+  });
+  el('checkout-next').addEventListener('click', async () => {
+    if (busy) return;
+    displayStep(1);
+    try {
+      const current = basket();
+      if (reviewed?.basket !== JSON.stringify(current)) {
+        changed();
+        await review(current);
+      }
+    } catch (error) { show(error.message); }
+  });
+  el('checkout-back').addEventListener('click', () => {
+    if (step === 1) {
+      el('paymentConfirmed').checked = false;
+      displayStep(0);
+    }
+    else dialog.close();
+  });
+  el('checkout-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => {
+    if (busy || pending || step >= 2) event.preventDefault();
+  });
+  dialog.addEventListener('close', () => {
+    el('paymentConfirmed').checked = false;
+    el('productCode').focus();
+  });
   try { pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null'); } catch { show('ข้อมูลรายการค้างไม่ถูกต้อง กรุณาตรวจประวัติการขายก่อนเริ่มบิลใหม่'); busy = true; }
-  function show(text) { message.textContent = text; message.hidden = false; message.focus(); }
+  function show(text) {
+    if (!dialog.open || pending) {
+      displayStep(3);
+    }
+    message.textContent = text; message.hidden = false; message.focus();
+  }
   function remember(value) {
     if (value) sessionStorage.setItem(storageKey, JSON.stringify(value)); else sessionStorage.removeItem(storageKey);
     pending = value; panel.hidden = !value;
@@ -15,6 +81,7 @@
   }
   function setBusy(value) {
     busy = value;
+    for (const id of ['checkout-back','checkout-close','checkout-next','sale-submit']) el(id).disabled = value;
     form.querySelectorAll('button,input,select,textarea').forEach(control => { control.disabled = value; });
     retry.disabled = value; retry.textContent = value ? 'กำลังตรวจสอบรายการเดิม…' : 'ตรวจสอบและส่งรายการเดิมอีกครั้ง';
   }
@@ -144,18 +211,24 @@
     try {
       const { response, result } = await post('/api/sales', original);
       if (!response.ok) {
-        if ([400, 422].includes(response.status)) { remember(null); keyInput.value = crypto.randomUUID(); changed(); }
+        if ([400, 422].includes(response.status)) {
+          remember(null);
+          if (step === 3) displayStep(0);
+          keyInput.value = crypto.randomUUID(); changed(); }
         throw new Error(result.message || result.detail || 'ยังยืนยันผลการขายไม่ได้ กรุณาตรวจสอบสิทธิ์และลองรายการเดิมอีกครั้ง');
       }
       if (!Number.isSafeInteger(result.id) || result.id <= 0) throw new Error('ผลตอบกลับไม่มีเลขอ้างอิงบิล กรุณาตรวจสอบรายการเดิม');
-      remember(null); navigating = true; window.location.assign(`/sales/${result.id}/invoice`);
+      remember(null);
+      navigating = true;
+      el('sale-receipt').href = `/sales/${result.id}/invoice`;
+      displayStep(2);
     } catch (error) {
       const detail = error instanceof TypeError ? 'การเชื่อมต่อขัดข้อง ยังยืนยันผลการขายไม่ได้' : error.message;
       show(pending ? `${detail} ข้อมูลและรหัสเดิมถูกเก็บไว้สำหรับตรวจสอบซ้ำ` : detail);
     } finally { if (!navigating) setBusy(false); }
   }
   form.addEventListener('submit', async event => {
-    event.preventDefault(); if (busy) return;
+    event.preventDefault(); if (busy || !dialog.open || step !== 1) return;
     if (pending) { show('มีบิลที่ยังไม่ได้รับผลยืนยัน กรุณาตรวจสอบรายการเดิมก่อนเริ่มบิลใหม่'); return; }
     try {
       const current = basket();
