@@ -80,3 +80,15 @@ body:has(#checkout-dialog[open]) { overflow: hidden; }
   #review-sale { white-space: normal; padding-inline: 10px; }
   #checkout-dialog header, #checkout-dialog footer, .sale-scroll { padding: 10px; }
 }
+
+#checkout-dialog:has(:is(#sale-summary, #sale-done):not([hidden])) {
+  width: 820px;
+  & #checkout-heading { font-size: clamp(1.25rem, 2vw, 1.55rem); }
+  & .sale-steps { font-size: clamp(.9rem, 1.4vw, 1.05rem); }
+  & footer .btn { min-height: 52px; font-size: 1rem; white-space: normal; }
+  & .sale-scroll { padding: clamp(14px, 2.5vw, 32px); }
+}
+#sale-summary { font-size: 1.125rem; }
+#sale-summary .sale-total strong { font-size: clamp(2rem, 3.5vw, 2.75rem); overflow-wrap: anywhere; }
+#sale-done { padding-block: clamp(12px, 4vh, 40px); font-size: 1.3rem; font-weight: 600; }
+#sale-done .text-success { font-size: 3.5rem !important; line-height: 1.1; }
